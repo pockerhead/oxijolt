@@ -10,9 +10,9 @@ use std::panic::{catch_unwind, AssertUnwindSafe};
 
 use oxijolt_sys::JPH_SetAssertFailureHandler;
 
-// The assertion at the end of `PhysicsSystem::Update` (`PhysicsSystem.cpp:679` in the pinned
+// The assertion at the end of `PhysicsSystem::Update` (`PhysicsSystem.cpp:693` in the pinned
 // Jolt) fires on every update that sets an `EPhysicsUpdateError` bit, and the update then returns
-// the same bits (`:678-680`). The pinned enum (`EPhysicsUpdateError.h`) has exactly three bits,
+// the same bits (`:692-694`). The pinned enum (`EPhysicsUpdateError.h`) has exactly three bits,
 // and [`PhysicsWorld::step`](crate::PhysicsWorld::step) reports each of them in its
 // `StepReport`, so this one assertion lets the process continue. A Jolt upgrade must recheck the
 // line, the message and the enum before it keeps this exception.
@@ -20,7 +20,7 @@ const UPDATE_ERROR_EXPRESSION: &str = "errors == EPhysicsUpdateError::None";
 const UPDATE_ERROR_MESSAGE: &str =
     "An error occurred during the physics update, see EPhysicsUpdateError for more information";
 const UPDATE_ERROR_FILE: &str = "Jolt/Physics/PhysicsSystem.cpp";
-const UPDATE_ERROR_LINE: u32 = 679;
+const UPDATE_ERROR_LINE: u32 = 693;
 
 /// Whether the process continues after this failed assertion: only for the physics update
 /// error, matched on expression, message, file and line.
@@ -153,8 +153,18 @@ mod tests {
                 r"D:\a\NotJolt\Physics\PhysicsSystem.cpp",
                 UPDATE_ERROR_LINE,
             ),
-            (UPDATE_ERROR_EXPRESSION, message, unix, 678),
-            (UPDATE_ERROR_EXPRESSION, message, unix, 680),
+            (
+                UPDATE_ERROR_EXPRESSION,
+                message,
+                unix,
+                UPDATE_ERROR_LINE - 1,
+            ),
+            (
+                UPDATE_ERROR_EXPRESSION,
+                message,
+                unix,
+                UPDATE_ERROR_LINE + 1,
+            ),
         ];
         for (expression, message, file, line) in cases {
             assert!(

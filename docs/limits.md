@@ -1465,9 +1465,10 @@ them in fixed-size storage: the job free list of the thread pool and of joltc's 
 (`cMaxPhysicsJobs`, 2048, `PhysicsSettings.h:25`), the barrier ring the stepping thread drains
 (`JobSystemWithBarrier::cMaxJobs`, 2048, `Core/JobSystemWithBarrier.h:71`), and the array of static
 job handles (`StaticArray<JobHandle, cMaxPhysicsJobs>`, `PhysicsSystem.cpp:585`). A caller job
-system's table holds every queued job until the update returns. Jolt queues each job exactly once,
-when its dependency count reaches zero, so the number of `JobSystem::queue_job` calls in one update
-is the number of jobs that update created.
+system's table holds every queued job until the update returns. In joltc `1be4b9d`, `CreateJobs` calls `CreateJob` for each job and then queues the
+batch again if it has no dependencies. The extra callbacks hold references, not extra job slots;
+`Job::Execute` only runs the function once. The native thread pool reserves one slot for its
+queue head and drains completed entries after the barrier (`JobSystemThreadPool::WaitForJobs`).
 
 Jolt fixes the job counts once per update (`PhysicsSystem.cpp:240-263`), with the effective
 concurrency `C = min(job system concurrency, 32)` (`PhysicsUpdateContext.h:34,152`). Per collision
@@ -1498,11 +1499,9 @@ or soft bodies, 30 updates of 4 collision steps each, on a counting inline job s
 32 and on a counting Rayon pool of 31 threads (concurrency 32). The scene's static count is
 `171·N - 1` (11 single jobs, DetermineActiveConstraints 1, ApplyGravity 30, FindCollisions 32,
 SetupVelocityConstraints 1 and 32 each of SolveVelocity, IntegrateVelocity and SolvePosition per
-collision step), 683 at `N = 4`. Every update of both job systems queued exactly 683 jobs, so the
-largest respawn count was 0 for both, in three runs. The scene starts the full 32 FindCollisions
-jobs, and Jolt spawns another one only when one of them has finished while body pairs are still
-waiting, which these runs never hit. `N = 4` is therefore accepted. The test asserts the count
-formula and the budget, under a timeout, because an exhausted pool spins instead of failing.
+collision step), 683 at `N = 4`. The first step's 30 ApplyGravity jobs and one
+DetermineActiveConstraints job have no dependencies, giving 714 callbacks before respawns.
+The test subtracts these callbacks before comparing the respawn count with the budget.
 
 ## Contact constraint capacity
 

@@ -758,7 +758,7 @@ factor, initial velocity) at the part's bind pose in world space, and the joint 
   dozen ticks before the constraints pull them mostly back. These are measurements, not bounds:
   in the repository's drop test (a 12-part humanoid dropped with its pelvis 1.5 m above the
   terrain) Jolt 5.7 on x86-64 MSVC reached 0.279 rad on impact and 0.0108 rad at rest. The
-  test bounds of 0.40 rad during the fall and 0.012 rad at rest apply only to that drop.
+  test bounds of 0.40 rad during the fall and one degree at rest apply only to that drop.
   An earlier sweep of 126 drops
   of that humanoid, run once outside the test suite and not kept in the repository (7 sideways
   and 3 forward offsets, drops of 1.0, 1.5 and 2.5 m with different yaw, raw and stabilized

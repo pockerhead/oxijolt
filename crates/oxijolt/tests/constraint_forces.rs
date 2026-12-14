@@ -405,7 +405,9 @@ fn motors_and_limits_read_the_load_they_hold() {
     let c = world.constraint(id).unwrap();
     assert_close(c.total_lambda_motor().abs(), w, "slider motor");
     assert_eq!(c.total_lambda_position_limits(), 0.0);
-    let limited = settled(GRAVITY, &slider.limits(-0.1, 0.1), Vec3::ZERO, |c| {
+    // Start exactly on the lower stop: a fall can leave the limit inactive for a tick,
+    // so the next impulse carries two ticks of gravity instead of the static load.
+    let limited = settled(GRAVITY, &slider.limits(0.0, 0.1), Vec3::ZERO, |c| {
         (c.total_lambda_position_limits(), c.total_lambda_motor())
     });
     assert_close(limited.0.abs(), w, "slider limits");

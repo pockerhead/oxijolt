@@ -682,8 +682,9 @@ fn largest_respawn_count(jobs: Arc<Counting<impl JobSystem + 'static>>) -> usize
     // Jobs per collision step of this scene at concurrency 32: 11 single jobs,
     // DetermineActiveConstraints 1, ApplyGravity 30, FindCollisions 32, SetupVelocityConstraints
     // 1, SolveVelocity 32, IntegrateVelocity 32, SolvePosition 32; the last collision step has no
-    // StartNextStep. Every job is queued once (docs/limits.md#collision-steps).
-    let static_jobs = 171 * collision_steps - 1;
+    // StartNextStep. joltc queues the first step's 30 ApplyGravity jobs and one
+    // DetermineActiveConstraints job twice (CreateJob and CreateJobs, no dependencies).
+    let static_callbacks = 171 * collision_steps - 1 + 31;
     let mut largest = 0;
     for _ in 0..30 {
         let before = jobs.queued();
@@ -693,10 +694,10 @@ fn largest_respawn_count(jobs: Arc<Counting<impl JobSystem + 'static>>) -> usize
         assert!(report.is_complete());
         let queued = jobs.queued() - before;
         assert!(
-            queued >= static_jobs,
-            "{queued} jobs, {static_jobs} expected at least"
+            queued >= static_callbacks,
+            "{queued} callbacks, {static_callbacks} expected at least"
         );
-        largest = largest.max(queued - static_jobs);
+        largest = largest.max(queued - static_callbacks);
     }
     largest
 }

@@ -371,15 +371,25 @@ fn a_longer_gear_ratio_changes_the_drive() {
 fn gear_counts_and_clutch_release_time_are_fixed<K: Drive>(forward: &[f32], reverse: &[f32]) {
     let mut scene = K::scene();
     let (_, created) = K::drivetrain();
+    // Jolt blocks upshifts while a driven wheel slips. Limit clutch torque for the run-up only.
+    scene
+        .vehicle_mut()
+        .set_transmission(created.clone().clutch_strength(0.1))
+        .unwrap();
     let mut ticks = 0;
     while scene.gear() < 3 && ticks < 600 {
         scene.tick();
         ticks += 1;
     }
-    assert!(
-        scene.gear() >= 3,
-        "gear {} after {ticks} ticks",
-        scene.gear()
+    scene
+        .vehicle_mut()
+        .set_transmission(created.clone())
+        .unwrap();
+    assert_eq!(
+        scene.gear(),
+        3,
+        "{} after {ticks} ticks",
+        std::any::type_name::<K>()
     );
     let saved = scene.world.save_state();
     let other_reverse = if reverse.len() > 1 {
@@ -420,7 +430,7 @@ fn gear_counts_and_clutch_release_time_are_fixed<K: Drive>(forward: &[f32], reve
         .unwrap();
     assert_eq!(scene.vehicle().transmission_settings(), &longer);
     scene.world.restore_state(&saved).unwrap();
-    assert!(scene.gear() >= 3);
+    assert_eq!(scene.gear(), 3);
     for _ in 0..120 {
         scene.tick();
         let gear = scene.gear();
