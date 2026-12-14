@@ -86,7 +86,7 @@ frame X is the twist or hinge axis, and Y and Z are the swing axes.
   ragdoll part or a soft body (`ConstraintError::Body`).
 - Except for a gear, a rack and pinion and a pulley, one body may be static or kinematic, which
   anchors the constraint to the world or to the kinematic body. Those three need two dynamic bodies
-  (`ConstraintError::NotDynamic`): Jolt 5.6's solver parts for them read both bodies' motion
+  (`ConstraintError::NotDynamic`): Jolt 5.7's solver parts for them read both bodies' motion
   properties without checking, so a static body breaks them and a kinematic one gets pushed. A
   pulley's fixed points already anchor its rope.
 - Jolt still lets the two bodies collide where their shapes touch; leave a gap, or put the bodies in
@@ -115,12 +115,8 @@ The settings are checked before anything reaches Jolt, and a failing call change
 - **Springs.** A spring given as frequency and damping becomes a stiffness and damping that grow
   with the bodies' effective mass; both are bounded ([limits.md](limits.md#springs)).
 - **Gear ratios** lie within `1..=limits::MAX_GEAR_RATIO` (10), body 2 being the gear that turns
-  slower; swap the bodies for a gear that speeds up, and chain gears for a larger reduction. Both
-  bounds come from a defect in Jolt 5.6's `GearConstraintPart`, which applies the impulse to body 2
-  without the ratio: below 1 the velocity error can grow without bound, and above 10 the gear needs
-  ever more steps to restore its relation after a disturbance
-  ([limits.md](limits.md#coupling-ratios)). For the same reason the torque passed to body 2 is not
-  `ratio` times the torque on body 1; the rotation rates follow the ratio.
+  slower; swap the bodies for a gear that speeds up, and chain gears for a larger reduction.
+  Jolt 5.7 applies the ratio to the torque on body 2 ([limits.md](limits.md#coupling-ratios)).
 - **Rack and pinion ratios**, in radians per metre, have a magnitude within
   `1 / limits::MAX_RATIO..=limits::MAX_RATIO`. A negative ratio reverses the direction of the
   coupling.
@@ -240,7 +236,7 @@ weld.
 | cone | `total_lambda_position`, `total_lambda_rotation` | N·s, N·m·s | world vector; one value for the cone | on body 2; body 1 the opposite |
 | swing-twist | `total_lambda_position`; `total_lambda_limits`; `total_lambda_motor` | N·s; N·m·s; N·m·s | world vector; the twist, swing Y and swing Z limit parts (below); per constraint axis (twist, swing Y, swing Z) | on body 2; body 1 the opposite |
 | six-DOF | `total_lambda_position`, `total_lambda_rotation`; `total_lambda_motor_translation`, `total_lambda_motor_rotation` | N·s, N·m·s | world vectors while the three axes of that kind are fixed (for translation, also with no soft limit spring on any of them), otherwise per constraint axis for translation and the swing-twist limit parts for rotation; per constraint axis | on body 2; body 1 the opposite |
-| gear | `total_lambda` | N·m·s | about each body's axis | body 1 and body 2 get the same value, not `ratio` times it |
+| gear | `total_lambda` | N·m·s | about each body's axis | body 1 gets the readout, body 2 gets `ratio` times it |
 | rack and pinion | `total_lambda` | N·m·s on the pinion | about the pinion's axis | the rack (body 2) gets `-ratio` times it, in N·s along its axis |
 | pulley | `total_lambda_position` | N·s | along body 1's rope, negative while the rope pulls | body 2 gets `ratio` times it along its rope |
 | path | `total_lambda_position`; `total_lambda_position_limits`, `total_lambda_motor`; `total_lambda_rotation_hinge`, `total_lambda_rotation` | N·s; N·s; N·m·s | normal and binormal; along the path; the two axes perpendicular to the free axis, or a world vector | on body 2; body 1 the opposite |

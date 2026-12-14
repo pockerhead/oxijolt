@@ -3,18 +3,16 @@
 
 use oxijolt_sys::*;
 
-use super::ContactSettings;
 use crate::Vec3;
 
 /// What Jolt estimates a new contact does to its two bodies, before the solver runs (Jolt
 /// `EstimateCollisionResponse`), from [`ContactEvent::Added`](crate::ContactEvent::Added) when
 /// [`EventSettings::collision_estimates`](crate::EventSettings::collision_estimates) is on.
 ///
-/// Jolt solves the contact of the two bodies alone, with the contact's friction and restitution
-/// and the world's restitution threshold and velocity iterations, so the result is exact only
-/// for an isolated pair: other contacts and constraints on either body in the same step are not
-/// part of it. It does not model the contact's mass and inertia scales, surface velocities,
-/// locked axes or the speed limits. It bounces the velocity that the step's gravity and forces
+/// Jolt solves the contact of the two bodies alone, with the contact's friction, restitution,
+/// mass and inertia scales and surface velocities, and the world's restitution threshold and
+/// velocity iterations. It leaves out other contacts and constraints, locked axes and speed
+/// limits. It bounces the velocity that the step's gravity and forces
 /// have already changed, while the solver takes that change out of the bounce, so under gravity
 /// the estimated rebound is faster by `restitution · g · dt` along the normal. A speculative
 /// contact (negative penetration depth) is estimated as if the bodies touched. A contact found
@@ -39,9 +37,9 @@ pub struct CollisionEstimate {
     pub tangent1: Vec3,
     /// Second friction direction, `normal × tangent1`.
     pub tangent2: Vec3,
-    /// Friction impulse along `tangent1`, N·s.
+    /// Friction impulse on body 2 along `tangent1`, N·s.
     pub friction_impulse1: f32,
-    /// Friction impulse along `tangent2`, N·s.
+    /// Friction impulse on body 2 along `tangent2`, N·s.
     pub friction_impulse2: f32,
     /// Friction impulse about the normal, N·m·s.
     pub angular_friction_impulse: f32,
@@ -90,6 +88,24 @@ impl Drop for EstimationResult {
     }
 }
 
+/// Jolt 5.6's `GetNormalizedPerpendicular` and `normal × tangent1` for a unit normal.
+fn tangents(n: Vec3) -> (Vec3, Vec3) {
+    let xx = n.x * n.x;
+    let yy = n.y * n.y;
+    let length = (xx.max(yy) + n.z * n.z).sqrt();
+    let t = if xx > yy {
+        Vec3::new(n.z / length, 0.0, (0.0 - n.x) / length)
+    } else {
+        Vec3::new(0.0, n.z / length, (0.0 - n.y) / length)
+    };
+    let second = Vec3::new(
+        n.y * t.z - n.z * t.y,
+        n.z * t.x - n.x * t.z,
+        n.x * t.y - n.y * t.x,
+    );
+    (t, second)
+}
+
 /// Jolt's estimate for the new contact `manifold` between `body1` and `body2`, resolved with
 /// `settings`; `None` for a sensor contact or a manifold without points.
 ///
@@ -107,10 +123,11 @@ pub(super) unsafe fn estimate(
     body1: *const JPH_Body,
     body2: *const JPH_Body,
     manifold: *const JPH_ContactManifold,
-    settings: &ContactSettings,
+    normal: Vec3,
+    settings: &JPH_ContactSettings,
     solver: SolverSettings,
 ) -> Option<CollisionEstimate> {
-    if settings.is_sensor() {
+    if settings.isSensor != 0 {
         return None;
     }
     // SAFETY: the manifold is live (contract); the getter only reads it.
@@ -122,14 +139,13 @@ pub(super) unsafe fn estimate(
     tests::CREATED.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
     // SAFETY: the bodies and the manifold are Jolt's own, live for the callback (contract), and
     // Jolt's manifold has as many points on body 2 as on body 1, which Jolt asserts. `result` is
-    // a live, zeroed result, which the guard frees.
+    // a live, zeroed result, which the guard frees. joltc only reads the borrowed settings.
     unsafe {
         JPH_EstimateCollisionResponse(
             body1,
             body2,
             manifold,
-            settings.combined_friction(),
-            settings.combined_restitution(),
+            settings,
             solver.min_velocity_for_restitution,
             solver.num_velocity_steps,
             &mut result.0,
@@ -138,16 +154,18 @@ pub(super) unsafe fn estimate(
     #[cfg(test)]
     tests::panic_if_asked();
     let r = &result.0;
+    let (tangent1, tangent2) = tangents(normal);
+    let friction = Vec3::from_jph(r.frictionImpulse);
     Some(CollisionEstimate {
         linear_velocity1: Vec3::from_jph(r.linearVelocity1),
         angular_velocity1: Vec3::from_jph(r.angularVelocity1),
         linear_velocity2: Vec3::from_jph(r.linearVelocity2),
         angular_velocity2: Vec3::from_jph(r.angularVelocity2),
         contact_impulses: result.contact_impulses(),
-        tangent1: Vec3::from_jph(r.tangent1),
-        tangent2: Vec3::from_jph(r.tangent2),
-        friction_impulse1: r.frictionImpulse1,
-        friction_impulse2: r.frictionImpulse2,
+        tangent1,
+        tangent2,
+        friction_impulse1: friction.dot(tangent1),
+        friction_impulse2: friction.dot(tangent2),
         angular_friction_impulse: r.angularFrictionImpulse,
     })
 }

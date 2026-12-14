@@ -5,7 +5,7 @@ up or fell asleep, and soft body vertices that touched something. A `ContactList
 change how Jolt resolves a contact, for example to make ice slippery, or reject a contact before it
 forms (a one-way platform), and a `CharacterContactListener` does the same for characters. The first
 sections show how to use them; the later ones describe which Jolt code paths produce each event. Line numbers refer to
-the vendored Jolt 5.6 sources (`crates/oxijolt-sys/vendor/JoltPhysics/Jolt/Physics/`) and joltc
+the Jolt 5.6 reference sources (`crates/oxijolt-sys/vendor/JoltPhysics/Jolt/Physics/`) and joltc
 (`crates/oxijolt-sys/vendor/joltc/src/joltc.cpp`).
 
 ## Recording events
@@ -361,11 +361,10 @@ points), the two friction directions with their impulses, and the friction impul
 normal. The sum of `contact_impulses` is the impact's normal impulse in N·s, a volume for an
 impact sound or an input for damage.
 
-Jolt solves the contact of the two bodies alone, with the friction and restitution Jolt resolves
-the contact with (after a `ContactListener` changed them) and the world's restitution threshold
-and velocity iterations. The estimate is exact only for an isolated pair: other contacts and
-constraints on either body in the same step are not part of it, nor are the contact's mass and
-inertia scales, surface velocities, locked axes and the speed limits. Gravity and forces are
+Jolt solves the contact of the two bodies alone using the accepted contact settings, including
+friction, restitution, inverse mass and inertia scales and surface velocities. It uses the world's
+restitution threshold and velocity iterations. It leaves out other contacts and constraints,
+locked axes and speed limits. Gravity and forces are
 applied before contacts are found, and the estimate bounces that changed velocity, while the
 solver takes the change out of its bounce (`ContactConstraintManager.cpp:88-117`); under gravity
 the estimated rebound is faster by `restitution · g · dt` along the normal, 0.08 m/s for a

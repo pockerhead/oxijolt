@@ -10,7 +10,7 @@ produces bit-identical body ids, poses, velocities and sleep flags, whichever jo
 step: Jolt's thread pool with any `WorldSettings::worker_threads` (n workers plus the thread that
 calls `step`) or a caller `JobSystem`. This rests on Jolt's own conditions (Jolt docs,
 ["Deterministic
-Simulation"](https://github.com/jrouwe/JoltPhysics/blob/v5.6.0/Docs/Architecture.md#deterministic-simulation)).
+Simulation"](https://github.com/jrouwe/JoltPhysics/blob/v5.7.0/Docs/Architecture.md#deterministic-simulation)).
 
 The tests check it with 1 and 4 workers, with a Rayon pool of 4 threads and with an inline job
 system, on the scenes listed below. They do not check every thread count or every call sequence.
@@ -70,7 +70,7 @@ the removal of a body below it and then report `Deactivated`.
 Equal results across compilers, compiler flags, operating systems or CPU architectures are not
 guaranteed by default. The `cross-platform-deterministic` feature (off by default, slower) builds
 Jolt with `CROSS_PLATFORM_DETERMINISTIC`. Jolt then
-[claims](https://github.com/jrouwe/JoltPhysics/blob/v5.6.0/Docs/Architecture.md#deterministic-simulation)
+[claims](https://github.com/jrouwe/JoltPhysics/blob/v5.7.0/Docs/Architecture.md#deterministic-simulation)
 equal results across compilers, configurations, operating systems and architectures, as long as the
 same source is built with the same defines: never compare a `double-precision` build with a
 single-precision one, and the FPU rounding and denormal (DAZ/FTZ) modes must match. The gates below

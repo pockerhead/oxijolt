@@ -564,13 +564,14 @@ unsafe fn on_manifold(
             Kind::Added => {
                 let estimate = if context.settings.collision_estimates {
                     // SAFETY: the arguments are the live ones of joltc's `OnContactAdded`
-                    // (contract), and `contact_settings` are the ones Jolt resolves it with.
+                    // (contract), and `settings` includes only accepted listener changes.
                     unsafe {
                         estimate(
                             body1,
                             body2,
                             native_manifold,
-                            &contact_settings,
+                            manifold.normal,
+                            settings,
                             context.solver,
                         )
                     }

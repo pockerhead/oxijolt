@@ -89,15 +89,8 @@ unsafe fn check_reference(
 /// ([`ConstraintError::NotDynamic`](crate::ConstraintError::NotDynamic)).
 ///
 /// The ratio is between 1 and [`limits::MAX_GEAR_RATIO`] (10): body 2 is the gear that turns
-/// slower. Both bounds come from Jolt's gear solver, which applies the impulse to body 2 without
-/// the ratio: below 1 the velocity error can grow without bound, and above the upper bound the
-/// gear needs ever more steps to restore its relation after a disturbance
-/// ([docs/limits.md#coupling-ratios]).
-///
-/// Swap the bodies for a gear that speeds up, chain gears for a larger reduction, and turn one
-/// axis around for gears that turn the same way. Because of the same missing factor, the torque
-/// the gear passes to body 2 is not `ratio` times the torque on body 1; the rotation rates
-/// follow the ratio.
+/// slower. Swap the bodies for a gear that speeds up, chain gears for a larger reduction,
+/// and turn one axis around for gears that turn the same way (see [docs/limits.md#coupling-ratios]).
 ///
 /// Without the hinges ([`constraints`](Self::constraints)) Jolt couples the velocities only, and
 /// the gears slowly drift apart. With them it also corrects `angle1 + ratio · angle2` (modulo 2π)
@@ -267,7 +260,7 @@ impl ConstraintRef<'_, GearConstraint> {
     }
 
     /// The angular impulse in N·m·s the gear applied in the last collision step: to body 1 about
-    /// its axis and, as is rather than `ratio` times it, to body 2 about its axis (see
+    /// its axis and `ratio` times that impulse to body 2 about its axis (see
     /// [docs/constraints.md#limits-on-what-is-accepted]).
     ///
     /// [docs/constraints.md#limits-on-what-is-accepted]: https://github.com/pockerhead/oxijolt/blob/main/docs/constraints.md#limits-on-what-is-accepted

@@ -258,12 +258,10 @@ fn humanoid_settles_on_a_heightfield_in_a_second_world() {
 
     let settings = humanoid_settings(scene.layers.ragdoll);
     let ragdoll = drop_humanoid(&mut scene, &settings);
-    // Measured: settles at tick 141; over eight drop positions between ticks 100 and 210.
     let settled = settle(&mut scene, ragdoll);
     eprintln!("{settled:?}");
     assert!(settled.tick < SETTLE_TIMEOUT);
 
-    // At rest every joint is within its limits. Measured: 0.0037 rad.
     let (violation, part) = worst_limit_violation(&scene.world, ragdoll);
     assert!(
         violation < REST_LIMIT_TOLERANCE,
@@ -289,10 +287,8 @@ fn humanoid_settles_on_a_heightfield_in_a_second_world() {
 }
 
 // Jolt solves contacts after constraints, so when the humanoid hits the ground the contacts win
-// and joints overshoot their limits for a few dozen ticks before they recover. Measured worst
-// overshoot after a step of this drop: 0.29 rad at the neck; over other drop positions up to
-// 0.34 rad, at the neck, shoulders, hips and elbows. Up to 100 velocity and 50 position solver
-// steps, stabilized masses, continuous collision, lower or lying drops, a box floor and other
+// and joints overshoot their limits for a few dozen ticks before they recover. Earlier tests
+// with up to 100 velocity and 50 position solver steps, stabilized masses, continuous collision, lower or lying drops, a box floor and other
 // friction coefficients all still overshoot by more than 0.08 rad. The bound catches a
 // regression of the overshoot, not a hard per-tick limit.
 #[test]

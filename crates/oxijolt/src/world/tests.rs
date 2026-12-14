@@ -167,7 +167,7 @@ fn wasm32_defaults_to_single_threaded_and_refuses_worker_threads() {
     ));
 }
 
-/// Jolt's `PhysicsSettings` defaults (`PhysicsSettings.h:36-126`) with the values oxijolt sets.
+/// Jolt's `PhysicsSettings` defaults (`PhysicsSettings.h:36-123`) with the values oxijolt sets.
 fn jolt_default_physics_settings(
     velocity_steps: u32,
     position_steps: u32,
@@ -194,7 +194,6 @@ fn jolt_default_physics_settings(
         minVelocityForRestitution: 1.0,
         timeBeforeSleep: 0.5,
         pointVelocitySleepThreshold: 0.03,
-        deterministicSimulation: true,
         constraintWarmStart: true,
         useBodyPairContactCache: true,
         useManifoldReduction: true,

@@ -3,7 +3,7 @@
 # compiles the C++ layout checks and installs a minimal prefix (lib/ with both
 # archives, include/joltc.h and include/joltc_ext.h) for build.rs to link.
 
-# Jolt 5.6's Build/CMakeLists.txt requires 3.20.
+# Jolt 5.7's Build/CMakeLists.txt requires 3.20.
 cmake_minimum_required(VERSION 3.20)
 project(oxijolt_sys_native C CXX)
 

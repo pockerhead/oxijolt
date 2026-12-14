@@ -1340,10 +1340,7 @@ fn gear_error(pair: &GearPair, ratio: f32) -> f32 {
 
 #[test]
 fn gear_keeps_its_velocity_relation_at_the_largest_ratio() {
-    // Jolt's gear solver keeps up to `1 - 1/ratio` of the error per iteration (see
-    // `limits::MAX_GEAR_RATIO`), worst with a heavy body 1. At the bound, every mass
-    // distribution brings `ω1 + ratio · ω2` back within 2 % of its initial value within ten
-    // steps, whether gear 2 is knocked or gear 1 is driven.
+    // Retain the Jolt 5.6 error ceiling as a regression check for the corrected gear solver.
     let ratio = limits::MAX_GEAR_RATIO;
     let first_step_bound = (1.0 - 1.0 / ratio).powi(10);
     for masses in [[1.0e6, 1.0], [1.0, 1.0], [1.0, 1.0e6]] {
@@ -1361,8 +1358,6 @@ fn gear_keeps_its_velocity_relation_at_the_largest_ratio() {
             errors.push(gear_error(&pair, ratio) / initial);
         }
         let worst_after_ten = errors[9..].iter().fold(0.0_f32, |m, e| m.max(*e));
-        // Measured after one step: 0.348, 0.315 and 0.000 of the initial error (bound 0.349);
-        // worst from the tenth step on: 0.0051, 0.0030 and 0.0000.
         assert!(
             errors[0] <= first_step_bound + 1e-3,
             "masses {masses:?}: {} after one step",
@@ -1384,7 +1379,6 @@ fn gear_keeps_its_velocity_relation_at_the_largest_ratio() {
                 worst_after_ten = worst_after_ten.max(gear_error(&pair, ratio) / driven.abs());
             }
         }
-        // Measured worst from the tenth step on: 0.0051, 0.0053 and 0.0161 of gear 1's rate.
         assert!(
             worst_after_ten < 0.02,
             "masses {masses:?}, driven: {worst_after_ten} from the tenth step on"

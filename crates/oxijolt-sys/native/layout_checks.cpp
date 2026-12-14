@@ -278,13 +278,12 @@ OXIJOLT_SYS_ASSERT_OFFSET(JPH_PhysicsSettings, numPositionSteps, 60);
 OXIJOLT_SYS_ASSERT_OFFSET(JPH_PhysicsSettings, minVelocityForRestitution, 64);
 OXIJOLT_SYS_ASSERT_OFFSET(JPH_PhysicsSettings, timeBeforeSleep, 68);
 OXIJOLT_SYS_ASSERT_OFFSET(JPH_PhysicsSettings, pointVelocitySleepThreshold, 72);
-OXIJOLT_SYS_ASSERT_OFFSET(JPH_PhysicsSettings, deterministicSimulation, 76);
-OXIJOLT_SYS_ASSERT_OFFSET(JPH_PhysicsSettings, constraintWarmStart, 77);
-OXIJOLT_SYS_ASSERT_OFFSET(JPH_PhysicsSettings, useBodyPairContactCache, 78);
-OXIJOLT_SYS_ASSERT_OFFSET(JPH_PhysicsSettings, useManifoldReduction, 79);
-OXIJOLT_SYS_ASSERT_OFFSET(JPH_PhysicsSettings, useLargeIslandSplitter, 80);
-OXIJOLT_SYS_ASSERT_OFFSET(JPH_PhysicsSettings, allowSleeping, 81);
-OXIJOLT_SYS_ASSERT_OFFSET(JPH_PhysicsSettings, checkActiveEdges, 82);
+OXIJOLT_SYS_ASSERT_OFFSET(JPH_PhysicsSettings, constraintWarmStart, 76);
+OXIJOLT_SYS_ASSERT_OFFSET(JPH_PhysicsSettings, useBodyPairContactCache, 77);
+OXIJOLT_SYS_ASSERT_OFFSET(JPH_PhysicsSettings, useManifoldReduction, 78);
+OXIJOLT_SYS_ASSERT_OFFSET(JPH_PhysicsSettings, useLargeIslandSplitter, 79);
+OXIJOLT_SYS_ASSERT_OFFSET(JPH_PhysicsSettings, allowSleeping, 80);
+OXIJOLT_SYS_ASSERT_OFFSET(JPH_PhysicsSettings, checkActiveEdges, 81);
 
 // Constraint settings, which hold JPH_RVec3. joltc converts these field by field,
 // so only the C ABI is pinned here.
@@ -503,19 +502,16 @@ OXIJOLT_SYS_ASSERT_OFFSET(JobSystemThreadPoolConfig, numThreads, 8);
 // JPH_EstimateCollisionResponse fills JPH_CollisionEstimationResult field by
 // field (it is not a mirror of Jolt's SIMD struct), and oxijolt passes it by
 // pointer and frees it with JPH_CollisionEstimationResult_FreeMembers.
-OXIJOLT_SYS_ASSERT_LAYOUT(JPH_CollisionEstimationResult, 112, 8);
+OXIJOLT_SYS_ASSERT_LAYOUT(JPH_CollisionEstimationResult, 88, 8);
 OXIJOLT_SYS_ASSERT_OFFSET(JPH_CollisionEstimationResult, linearVelocity1, 0);
 OXIJOLT_SYS_ASSERT_OFFSET(JPH_CollisionEstimationResult, angularVelocity1, 12);
 OXIJOLT_SYS_ASSERT_OFFSET(JPH_CollisionEstimationResult, linearVelocity2, 24);
 OXIJOLT_SYS_ASSERT_OFFSET(JPH_CollisionEstimationResult, angularVelocity2, 36);
 OXIJOLT_SYS_ASSERT_OFFSET(JPH_CollisionEstimationResult, frictionPoint, 48);
-OXIJOLT_SYS_ASSERT_OFFSET(JPH_CollisionEstimationResult, tangent1, 60);
-OXIJOLT_SYS_ASSERT_OFFSET(JPH_CollisionEstimationResult, tangent2, 72);
-OXIJOLT_SYS_ASSERT_OFFSET(JPH_CollisionEstimationResult, frictionImpulse1, 84);
-OXIJOLT_SYS_ASSERT_OFFSET(JPH_CollisionEstimationResult, frictionImpulse2, 88);
-OXIJOLT_SYS_ASSERT_OFFSET(JPH_CollisionEstimationResult, angularFrictionImpulse, 92);
-OXIJOLT_SYS_ASSERT_OFFSET(JPH_CollisionEstimationResult, contactImpulseCount, 96);
-OXIJOLT_SYS_ASSERT_OFFSET(JPH_CollisionEstimationResult, contactImpulses, 104);
+OXIJOLT_SYS_ASSERT_OFFSET(JPH_CollisionEstimationResult, frictionImpulse, 60);
+OXIJOLT_SYS_ASSERT_OFFSET(JPH_CollisionEstimationResult, angularFrictionImpulse, 72);
+OXIJOLT_SYS_ASSERT_OFFSET(JPH_CollisionEstimationResult, contactImpulseCount, 76);
+OXIJOLT_SYS_ASSERT_OFFSET(JPH_CollisionEstimationResult, contactImpulses, 80);
 OXIJOLT_SYS_ASSERT_LAYOUT(JPH_PhysicsSystemSettings, 48, 8);
 OXIJOLT_SYS_ASSERT_OFFSET(JPH_PhysicsSystemSettings, maxContactConstraints, 12);
 OXIJOLT_SYS_ASSERT_OFFSET(JPH_PhysicsSystemSettings, broadPhaseLayerInterface, 24);

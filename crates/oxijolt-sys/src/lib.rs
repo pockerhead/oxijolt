@@ -1,4 +1,4 @@
-//! Unsafe bindings to [Jolt Physics] 5.6.0 through the [joltc] C wrapper.
+//! Unsafe bindings to [Jolt Physics] 5.7.0 through the [joltc] C wrapper.
 //!
 //! Everything here is `bindgen` output over joltc's `include/joltc.h` plus this
 //! fork's `native/joltc_ext/joltc_ext.h`, and keeps their `JPH_*` names. The output is

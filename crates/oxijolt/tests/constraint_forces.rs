@@ -693,9 +693,8 @@ fn hinged_pair(world: &mut PhysicsWorld) -> ([BodyId; 2], [ConstraintId<HingeCon
 
 #[test]
 fn couplings_read_the_load_they_carry() {
-    // Gear: body 1 held by its hinge's velocity motor, a couple of 1 N·m on body 2. Jolt applies
-    // the gear impulse to body 2 as is (not `ratio` times it), so it reads the couple at both
-    // ratios.
+    // Gear: body 1 held by its hinge's velocity motor, a couple of 1 N·m on body 2. Body 2 gets
+    // `ratio` times the angular impulse read from the gear.
     let couple = 1.0 * DT;
     for ratio in [1.0, 2.0] {
         let mut world = world(Vec3::ZERO, 1);
@@ -708,7 +707,7 @@ fn couplings_read_the_load_they_carry() {
         let id = world.create_constraint(disc1, disc2, &gear).unwrap();
         run_loaded(&mut world, DT, SETTLE, disc2, Vec3::ZERO, Z);
         let lambda = world.constraint(id).unwrap().total_lambda();
-        assert_close(lambda.abs(), couple, &format!("gear ratio {ratio}"));
+        assert_close(lambda.abs(), couple / ratio, &format!("gear ratio {ratio}"));
     }
 
     // Rack and pinion: the pinion held by its hinge's velocity motor, a force F along +X on the

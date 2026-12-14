@@ -246,13 +246,12 @@ const _: () = {
     assert!(offset_of!(JPH_PhysicsSettings, minVelocityForRestitution) == 64);
     assert!(offset_of!(JPH_PhysicsSettings, timeBeforeSleep) == 68);
     assert!(offset_of!(JPH_PhysicsSettings, pointVelocitySleepThreshold) == 72);
-    assert!(offset_of!(JPH_PhysicsSettings, deterministicSimulation) == 76);
-    assert!(offset_of!(JPH_PhysicsSettings, constraintWarmStart) == 77);
-    assert!(offset_of!(JPH_PhysicsSettings, useBodyPairContactCache) == 78);
-    assert!(offset_of!(JPH_PhysicsSettings, useManifoldReduction) == 79);
-    assert!(offset_of!(JPH_PhysicsSettings, useLargeIslandSplitter) == 80);
-    assert!(offset_of!(JPH_PhysicsSettings, allowSleeping) == 81);
-    assert!(offset_of!(JPH_PhysicsSettings, checkActiveEdges) == 82);
+    assert!(offset_of!(JPH_PhysicsSettings, constraintWarmStart) == 76);
+    assert!(offset_of!(JPH_PhysicsSettings, useBodyPairContactCache) == 77);
+    assert!(offset_of!(JPH_PhysicsSettings, useManifoldReduction) == 78);
+    assert!(offset_of!(JPH_PhysicsSettings, useLargeIslandSplitter) == 79);
+    assert!(offset_of!(JPH_PhysicsSettings, allowSleeping) == 80);
+    assert!(offset_of!(JPH_PhysicsSettings, checkActiveEdges) == 81);
 
     assert!(size_of::<JobSystemThreadPoolConfig>() == 12);
     assert!(align_of::<JobSystemThreadPoolConfig>() == 4);
@@ -545,20 +544,17 @@ const _: () = {
 
 #[cfg(target_pointer_width = "64")]
 const _: () = {
-    assert!(size_of::<JPH_CollisionEstimationResult>() == 112);
+    assert!(size_of::<JPH_CollisionEstimationResult>() == 88);
     assert!(align_of::<JPH_CollisionEstimationResult>() == 8);
     assert!(offset_of!(JPH_CollisionEstimationResult, linearVelocity1) == 0);
     assert!(offset_of!(JPH_CollisionEstimationResult, angularVelocity1) == 12);
     assert!(offset_of!(JPH_CollisionEstimationResult, linearVelocity2) == 24);
     assert!(offset_of!(JPH_CollisionEstimationResult, angularVelocity2) == 36);
     assert!(offset_of!(JPH_CollisionEstimationResult, frictionPoint) == 48);
-    assert!(offset_of!(JPH_CollisionEstimationResult, tangent1) == 60);
-    assert!(offset_of!(JPH_CollisionEstimationResult, tangent2) == 72);
-    assert!(offset_of!(JPH_CollisionEstimationResult, frictionImpulse1) == 84);
-    assert!(offset_of!(JPH_CollisionEstimationResult, frictionImpulse2) == 88);
-    assert!(offset_of!(JPH_CollisionEstimationResult, angularFrictionImpulse) == 92);
-    assert!(offset_of!(JPH_CollisionEstimationResult, contactImpulseCount) == 96);
-    assert!(offset_of!(JPH_CollisionEstimationResult, contactImpulses) == 104);
+    assert!(offset_of!(JPH_CollisionEstimationResult, frictionImpulse) == 60);
+    assert!(offset_of!(JPH_CollisionEstimationResult, angularFrictionImpulse) == 72);
+    assert!(offset_of!(JPH_CollisionEstimationResult, contactImpulseCount) == 76);
+    assert!(offset_of!(JPH_CollisionEstimationResult, contactImpulses) == 80);
 
     assert!(size_of::<JPH_PhysicsSystemSettings>() == 48);
     assert!(align_of::<JPH_PhysicsSystemSettings>() == 8);
