@@ -2,6 +2,21 @@
 
 All notable changes to this fork. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 2.0.0 — 2026-12-14
+
+### Changed
+
+- Updated Jolt Physics to [5.7.0](https://github.com/jrouwe/JoltPhysics/releases/tag/v5.7.0)
+  with the upstream [job queue fix](https://github.com/jrouwe/JoltPhysics/pull/2238)
+  (`444bd92a`) and joltc `1be4b9d`. Rebuild cached shapes and regenerate saved states for this build.
+  Jolt now applies the gear ratio to the torque on body 2.
+- Breaking changes in `oxijolt-sys`: `JPH_PhysicsSettings` no longer has `deterministicSimulation`;
+  Jolt always enables it. `JPH_EstimateCollisionResponse` takes `JPH_ContactSettings` by pointer
+  instead of two coefficients. `JPH_CollisionEstimationResult` returns a `frictionImpulse` vector
+  instead of two tangents and two scalars. Upgrade both crates together.
+- The safe `CollisionEstimate` keeps its tangent and impulse fields. Estimates now account for
+  surface velocities and the contact's inverse mass and inertia scales.
+
 ## 1.6.0 — 2026-11-18
 
 ### Added

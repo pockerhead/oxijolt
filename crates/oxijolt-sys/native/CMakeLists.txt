@@ -3,7 +3,7 @@
 # compiles the C++ layout checks and installs a minimal prefix (lib/ with both
 # archives, include/joltc.h and include/joltc_ext.h) for build.rs to link.
 
-# Jolt 5.6's Build/CMakeLists.txt requires 3.20.
+# Jolt 5.7's Build/CMakeLists.txt requires 3.20.
 cmake_minimum_required(VERSION 3.20)
 project(oxijolt_sys_native C CXX)
 
@@ -46,6 +46,16 @@ if (DOUBLE_PRECISION)
     set(JOLTC_TARGET joltc_double)
 else()
     set(JOLTC_TARGET joltc)
+endif()
+
+# Body creation checks Vec3::Length in both joltc and Jolt. Keep MSVC from
+# reassociating the norm differently at the velocity limit in assertion builds.
+if (USE_ASSERTS AND CMAKE_CXX_COMPILER_ID STREQUAL "MSVC" AND NOT CROSS_PLATFORM_DETERMINISTIC)
+    foreach(target Jolt ${JOLTC_TARGET})
+        get_target_property(options ${target} COMPILE_OPTIONS)
+        list(REMOVE_ITEM options /fp:fast)
+        set_property(TARGET ${target} PROPERTY COMPILE_OPTIONS ${options} /fp:precise)
+    endforeach()
 endif()
 
 # joltc_ext/joltc_ext.cpp reaches the JPH::PhysicsSystem behind a JPH_PhysicsSystem handle through

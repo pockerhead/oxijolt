@@ -59,11 +59,11 @@ use targets::Family;
 use wasi_sdk::{SdkIdentity, WasiSdk, WASM_TARGET};
 
 /// joltc commit of the `vendor/joltc` submodule. Must match the gitlink; CI checks this.
-const JOLTC_COMMIT: &str = "886e088675bae3a086f8318c7803f8ee962c2f2c";
+const JOLTC_COMMIT: &str = "1be4b9dcb566d61c450ca557029f0b3be705952a";
 /// Jolt Physics commit of the `vendor/JoltPhysics` submodule. Must match the gitlink; CI checks this.
-const JOLT_COMMIT: &str = "e77f175595e64cb44218cc9d9d56fc365ad0e36a";
+const JOLT_COMMIT: &str = "444bd92a4a9130cfb52c52d1e9c1c3dcde9a88db";
 /// Jolt Physics release of [`JOLT_COMMIT`].
-const JOLT_VERSION: &str = "5.6.0";
+const JOLT_VERSION: &str = "5.7.0";
 /// Revision of the fork's joltc additions in `native/joltc_ext/`. Bump it whenever
 /// anything there changes, so prebuilt prefixes built before the change are refused.
 const JOLTC_EXT_REVISION: &str = "30";

@@ -16,7 +16,9 @@ pub const MASS: f32 = 80.0;
 /// Number of parts.
 pub const PART_COUNT: usize = 12;
 /// How far a joint reading of the humanoid at rest may exceed its limit, radians.
-pub const REST_LIMIT_TOLERANCE: f32 = 0.01;
+/// Jolt 5.7 on x86-64 MSVC: 0.01077–0.01081 across default, deterministic and double builds.
+/// macOS arm64 double precision reached 0.01525 rad. Bound this drop to one degree.
+pub const REST_LIMIT_TOLERANCE: f32 = std::f32::consts::PI / 180.0;
 /// How far a joint reading may exceed its limit on any tick of the humanoid's drop, radians:
 /// on ground impact Jolt lets joints overshoot (see the drop test), so this bounds that
 /// overshoot for the tests' drop, not for every scene.

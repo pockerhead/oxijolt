@@ -1,4 +1,4 @@
-//! Safe Rust API for [Jolt Physics](https://github.com/jrouwe/JoltPhysics) 5.6 over the
+//! Safe Rust API for [Jolt Physics](https://github.com/jrouwe/JoltPhysics) 5.7 over the
 //! [joltc](https://github.com/amerkoleci/joltc) raw layer in
 //! [`oxijolt-sys`](https://github.com/pockerhead/oxijolt/tree/main/crates/oxijolt-sys).
 //!

@@ -5,20 +5,17 @@ use core::mem::{align_of, offset_of, size_of};
 use crate::*;
 
 const _: () = {
-    assert!(size_of::<JPH_CollisionEstimationResult>() == 104);
+    assert!(size_of::<JPH_CollisionEstimationResult>() == 84);
     assert!(align_of::<JPH_CollisionEstimationResult>() == 4);
     assert!(offset_of!(JPH_CollisionEstimationResult, linearVelocity1) == 0);
     assert!(offset_of!(JPH_CollisionEstimationResult, angularVelocity1) == 12);
     assert!(offset_of!(JPH_CollisionEstimationResult, linearVelocity2) == 24);
     assert!(offset_of!(JPH_CollisionEstimationResult, angularVelocity2) == 36);
     assert!(offset_of!(JPH_CollisionEstimationResult, frictionPoint) == 48);
-    assert!(offset_of!(JPH_CollisionEstimationResult, tangent1) == 60);
-    assert!(offset_of!(JPH_CollisionEstimationResult, tangent2) == 72);
-    assert!(offset_of!(JPH_CollisionEstimationResult, frictionImpulse1) == 84);
-    assert!(offset_of!(JPH_CollisionEstimationResult, frictionImpulse2) == 88);
-    assert!(offset_of!(JPH_CollisionEstimationResult, angularFrictionImpulse) == 92);
-    assert!(offset_of!(JPH_CollisionEstimationResult, contactImpulseCount) == 96);
-    assert!(offset_of!(JPH_CollisionEstimationResult, contactImpulses) == 100);
+    assert!(offset_of!(JPH_CollisionEstimationResult, frictionImpulse) == 60);
+    assert!(offset_of!(JPH_CollisionEstimationResult, angularFrictionImpulse) == 72);
+    assert!(offset_of!(JPH_CollisionEstimationResult, contactImpulseCount) == 76);
+    assert!(offset_of!(JPH_CollisionEstimationResult, contactImpulses) == 80);
 
     assert!(size_of::<JPH_PhysicsSystemSettings>() == 32);
     assert!(align_of::<JPH_PhysicsSystemSettings>() == 4);

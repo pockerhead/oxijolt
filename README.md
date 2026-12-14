@@ -10,9 +10,9 @@
 [![docs.rs](https://img.shields.io/docsrs/oxijolt)](https://docs.rs/oxijolt)
 [![CI](https://github.com/pockerhead/oxijolt/actions/workflows/ci.yml/badge.svg)](https://github.com/pockerhead/oxijolt/actions/workflows/ci.yml)
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
-[![Jolt Physics 5.6.0](https://img.shields.io/badge/Jolt%20Physics-5.6.0-orange.svg)](https://github.com/jrouwe/JoltPhysics/releases/tag/v5.6.0)
+[![Jolt Physics 5.7.0](https://img.shields.io/badge/Jolt%20Physics-5.7.0-orange.svg)](https://github.com/jrouwe/JoltPhysics/releases/tag/v5.7.0)
 
-Rust bindings for [Jolt Physics](https://github.com/jrouwe/JoltPhysics) 5.6: a safe API with
+Rust bindings for [Jolt Physics](https://github.com/jrouwe/JoltPhysics) 5.7: a safe API with
 rigid bodies, a character controller, wheeled and tracked vehicles and motorcycles, ragdolls, soft
 bodies, constraints and contact events, built for deterministic simulation. Underneath are raw
 bindings to the [joltc] C wrapper. Everything runs headless and is tested without a window.
@@ -69,7 +69,7 @@ With Bevy, `use oxijolt::prelude::*` next to `bevy::prelude::*`; see `oxijolt::p
 
 ```toml
 [dependencies]
-oxijolt = "1"
+oxijolt = "2"
 ```
 
 ## Roadmap
@@ -83,7 +83,7 @@ Planned:
 
 ## Status
 
-- Version 1.6.0 on [crates.io](https://crates.io/crates/oxijolt). The API follows semantic
+- Version 2.0.0 on [crates.io](https://crates.io/crates/oxijolt). The API follows semantic
   versioning from 1.0: a breaking change waits for the next major version.
 - CI builds and tests Windows (MSVC) and Linux (GCC) on x86_64 and macOS (Apple clang) on Apple
   silicon, each in five configurations: default, `cross-platform-deterministic`,
@@ -124,7 +124,7 @@ Planned:
 
 [rolt](https://crates.io/crates/rolt) and joltc-sys, from Second Half Games, are the Rust
 bindings listed in Jolt's README. On crates.io they are at 0.3.1 with Jolt 5.0.0 (May 2024), and
-they have no character controller, vehicles, ragdolls or heightfields. oxijolt binds Jolt 5.6
+they have no character controller, vehicles, ragdolls or heightfields. oxijolt binds Jolt 5.7
 through [joltc] and has a safe API for all of those. It also has constraints, soft bodies, contact
 events, saving and restoring a world, and stepping on your own job system. Its tests check that
 results match bit for bit with 1 and 4 worker threads and on a caller job system. Out-of-range

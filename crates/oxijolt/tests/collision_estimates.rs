@@ -343,14 +343,48 @@ impl ContactListener for Panicking {
     }
 }
 
-/// Halves both inverse mass scales of every added contact.
-struct HalfMass;
+struct Conveyor;
 
-impl ContactListener for HalfMass {
+impl ContactListener for Conveyor {
     fn contact_added(&self, _: &ContactManifold, settings: &mut ContactSettings) {
-        settings.set_inverse_mass_scale1(0.5).unwrap();
         settings.set_inverse_mass_scale2(0.5).unwrap();
+        settings
+            .set_relative_linear_surface_velocity(Vec3::new(1.0, 0.0, 2.0))
+            .unwrap();
     }
+}
+
+#[test]
+fn estimates_project_the_conveyor_impulse_applied_to_body_two() {
+    let mut world = world(Vec3::ZERO, 1);
+    world.set_event_settings(estimates());
+    world.set_contact_listener(Some(Arc::new(Conveyor)));
+    let floor = add_floor(&mut world);
+    let ball = world
+        .create_body(
+            &Shape::new_sphere(0.5).unwrap(),
+            &BodySettings::new_dynamic()
+                .position(RVec3::new(0.0, 0.499, 0.0))
+                .linear_damping(0.0)
+                .linear_velocity(Vec3::new(0.0, -5.0, 0.0)),
+        )
+        .unwrap();
+    step(&mut world, 1);
+    let estimate = estimates_of(&world.take_events(), floor, ball)[0]
+        .clone()
+        .unwrap();
+    let body = world.body(ball).unwrap();
+    let velocity = body.linear_velocity();
+    assert!(velocity.x < 0.0 && velocity.z < 0.0, "{velocity:?}");
+    assert!(close(estimate.linear_velocity2, velocity, 1.0e-4));
+
+    // For normal +Y the old basis is (-Z, -X). The ball starts with no tangential momentum.
+    assert_eq!(estimate.tangent1, Vec3::new(0.0, 0.0, -1.0));
+    assert_eq!(estimate.tangent2, Vec3::new(-1.0, 0.0, 0.0));
+    let effective_mass = body.mass().unwrap() / 0.5;
+    assert!((estimate.friction_impulse1 / effective_mass + velocity.z).abs() < 1.0e-4);
+    assert!((estimate.friction_impulse2 / effective_mass + velocity.x).abs() < 1.0e-4);
+    assert!((estimate.contact_impulses[0] / effective_mass - 5.0).abs() < 1.0e-4);
 }
 
 #[test]
@@ -372,10 +406,6 @@ fn estimates_use_the_settings_jolt_resolves_the_contact_with() {
     // A panicking listener changes nothing: the estimate is that of Jolt's own settings.
     let (panicked, _) = landing(estimates(), Some(Arc::new(Panicking)));
     assert_eq!(panicked[0].clone().unwrap(), jolts);
-
-    // Mass scales are not part of the estimate.
-    let (scaled, _) = landing(estimates(), Some(Arc::new(HalfMass)));
-    assert_eq!(scaled[0].clone().unwrap(), jolts);
 }
 
 /// Keeps the settings of the donor's first contact after giving them an angular surface

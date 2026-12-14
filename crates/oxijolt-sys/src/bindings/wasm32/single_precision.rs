@@ -1452,10 +1452,7 @@ pub struct JPH_CollisionEstimationResult {
     pub linearVelocity2: JPH_Vec3,
     pub angularVelocity2: JPH_Vec3,
     pub frictionPoint: JPH_Vec3,
-    pub tangent1: JPH_Vec3,
-    pub tangent2: JPH_Vec3,
-    pub frictionImpulse1: f32,
-    pub frictionImpulse2: f32,
+    pub frictionImpulse: JPH_Vec3,
     pub angularFrictionImpulse: f32,
     pub contactImpulseCount: u32,
     pub contactImpulses: *mut f32,
@@ -1464,7 +1461,7 @@ pub struct JPH_CollisionEstimationResult {
 const _: () = {
     [
         "Size of JPH_CollisionEstimationResult",
-    ][::std::mem::size_of::<JPH_CollisionEstimationResult>() - 104usize];
+    ][::std::mem::size_of::<JPH_CollisionEstimationResult>() - 84usize];
     [
         "Alignment of JPH_CollisionEstimationResult",
     ][::std::mem::align_of::<JPH_CollisionEstimationResult>() - 4usize];
@@ -1484,28 +1481,19 @@ const _: () = {
         "Offset of field: JPH_CollisionEstimationResult::frictionPoint",
     ][::std::mem::offset_of!(JPH_CollisionEstimationResult, frictionPoint) - 48usize];
     [
-        "Offset of field: JPH_CollisionEstimationResult::tangent1",
-    ][::std::mem::offset_of!(JPH_CollisionEstimationResult, tangent1) - 60usize];
-    [
-        "Offset of field: JPH_CollisionEstimationResult::tangent2",
-    ][::std::mem::offset_of!(JPH_CollisionEstimationResult, tangent2) - 72usize];
-    [
-        "Offset of field: JPH_CollisionEstimationResult::frictionImpulse1",
-    ][::std::mem::offset_of!(JPH_CollisionEstimationResult, frictionImpulse1) - 84usize];
-    [
-        "Offset of field: JPH_CollisionEstimationResult::frictionImpulse2",
-    ][::std::mem::offset_of!(JPH_CollisionEstimationResult, frictionImpulse2) - 88usize];
+        "Offset of field: JPH_CollisionEstimationResult::frictionImpulse",
+    ][::std::mem::offset_of!(JPH_CollisionEstimationResult, frictionImpulse) - 60usize];
     [
         "Offset of field: JPH_CollisionEstimationResult::angularFrictionImpulse",
     ][::std::mem::offset_of!(JPH_CollisionEstimationResult, angularFrictionImpulse)
-        - 92usize];
+        - 72usize];
     [
         "Offset of field: JPH_CollisionEstimationResult::contactImpulseCount",
     ][::std::mem::offset_of!(JPH_CollisionEstimationResult, contactImpulseCount)
-        - 96usize];
+        - 76usize];
     [
         "Offset of field: JPH_CollisionEstimationResult::contactImpulses",
-    ][::std::mem::offset_of!(JPH_CollisionEstimationResult, contactImpulses) - 100usize];
+    ][::std::mem::offset_of!(JPH_CollisionEstimationResult, contactImpulses) - 80usize];
 };
 #[repr(C)]
 #[derive(Debug)]
@@ -2836,7 +2824,6 @@ pub struct JPH_PhysicsSettings {
     pub minVelocityForRestitution: f32,
     pub timeBeforeSleep: f32,
     pub pointVelocitySleepThreshold: f32,
-    pub deterministicSimulation: bool,
     pub constraintWarmStart: bool,
     pub useBodyPairContactCache: bool,
     pub useManifoldReduction: bool,
@@ -2915,26 +2902,23 @@ const _: () = {
     ][::std::mem::offset_of!(JPH_PhysicsSettings, pointVelocitySleepThreshold)
         - 72usize];
     [
-        "Offset of field: JPH_PhysicsSettings::deterministicSimulation",
-    ][::std::mem::offset_of!(JPH_PhysicsSettings, deterministicSimulation) - 76usize];
-    [
         "Offset of field: JPH_PhysicsSettings::constraintWarmStart",
-    ][::std::mem::offset_of!(JPH_PhysicsSettings, constraintWarmStart) - 77usize];
+    ][::std::mem::offset_of!(JPH_PhysicsSettings, constraintWarmStart) - 76usize];
     [
         "Offset of field: JPH_PhysicsSettings::useBodyPairContactCache",
-    ][::std::mem::offset_of!(JPH_PhysicsSettings, useBodyPairContactCache) - 78usize];
+    ][::std::mem::offset_of!(JPH_PhysicsSettings, useBodyPairContactCache) - 77usize];
     [
         "Offset of field: JPH_PhysicsSettings::useManifoldReduction",
-    ][::std::mem::offset_of!(JPH_PhysicsSettings, useManifoldReduction) - 79usize];
+    ][::std::mem::offset_of!(JPH_PhysicsSettings, useManifoldReduction) - 78usize];
     [
         "Offset of field: JPH_PhysicsSettings::useLargeIslandSplitter",
-    ][::std::mem::offset_of!(JPH_PhysicsSettings, useLargeIslandSplitter) - 80usize];
+    ][::std::mem::offset_of!(JPH_PhysicsSettings, useLargeIslandSplitter) - 79usize];
     [
         "Offset of field: JPH_PhysicsSettings::allowSleeping",
-    ][::std::mem::offset_of!(JPH_PhysicsSettings, allowSleeping) - 81usize];
+    ][::std::mem::offset_of!(JPH_PhysicsSettings, allowSleeping) - 80usize];
     [
         "Offset of field: JPH_PhysicsSettings::checkActiveEdges",
-    ][::std::mem::offset_of!(JPH_PhysicsSettings, checkActiveEdges) - 82usize];
+    ][::std::mem::offset_of!(JPH_PhysicsSettings, checkActiveEdges) - 81usize];
 };
 unsafe extern "C" {
     pub fn JPH_PhysicsSystem_Create(
@@ -8879,8 +8863,7 @@ unsafe extern "C" {
         body1: *const JPH_Body,
         body2: *const JPH_Body,
         manifold: *const JPH_ContactManifold,
-        combinedFriction: f32,
-        combinedRestitution: f32,
+        contactSettings: *const JPH_ContactSettings,
         minVelocityForRestitution: f32,
         numIterations: u32,
         result: *mut JPH_CollisionEstimationResult,

@@ -28,7 +28,7 @@ From crates.io; the `oxijolt-sys` package carries the archive list and the joltc
 
 ```toml
 [dependencies]
-oxijolt = "1"
+oxijolt = "2"
 ```
 
 Or from the repository, for changes not released yet; Cargo checks out the submodules with it:
@@ -73,7 +73,7 @@ of the native sources the archives were built from, and one line per archive wit
 runtime, features, toolchain baseline and sha256. The build script takes an archive when all of
 these hold:
 
-- the list is for this crate version (build metadata such as `+jolt-5.6.0` aside);
+- the list is for this crate version (build metadata such as `+jolt-5.7.0` aside);
 - it has an archive for the target, the C runtime and the crate features. Releases have one for
   `x86_64-pc-windows-msvc`, `x86_64-unknown-linux-gnu`, `aarch64-apple-darwin` and
   `wasm32-unknown-unknown` with each of the eight subsets of `double-precision`,

@@ -2,7 +2,7 @@
 
 Why the magnitudes `oxijolt::limits` accepts have the values they have: for each bound, the Jolt
 arithmetic it keeps finite. [coverage.md](coverage.md) lists every input with its rule and boundary
-test, the paths only tests cover, and what no bound excludes. Line numbers refer to the vendored
+test, the paths only tests cover, and what no bound excludes. Line numbers refer to the original
 Jolt 5.6 sources (`crates/oxijolt-sys/vendor/JoltPhysics/Jolt/Physics/`).
 
 The derivations hold with every input at its bound and a time step `dt <= 1` s
@@ -1308,24 +1308,10 @@ and body 2's velocity (for racks and pulleys also its impulse) by the ratio
 `f32` overflow. A ratio of 1e4 already turns a pinion ten thousand radians per metre of its rack;
 tests step both bounds on the lightest and heaviest bodies.
 
-Gears get a tighter range, `1..=MAX_GEAR_RATIO`, because of a defect in Jolt's gear solver (Jolt
-5.6, unchanged on Jolt's master as of 2026-09-28): `GearConstraintPart::ApplyVelocityStep` and
-`SolvePositionConstraint` apply the impulse to body 2 as `λ · I2⁻¹ · b`, without the ratio of the
-Jacobian `[a, r·b]`, while the effective mass `1 / (A + r²·B)` includes it squared (`A`, `B` the
-inverse inertias about the two axes). Each solver iteration therefore keeps
-`1 − (A + r·B) / (A + r²·B)` of the velocity error `ω1 + r · ω2`:
-- below 1 it approaches `1 − 1/r` for a light body 2, which is negative: below 1/2, and for every
-  negative ratio, its magnitude exceeds 1 and the error grows until the bodies' velocities are not
-  finite;
-- from 1 up it is in `[0, 1)` but approaches `1 − 1/r` for a heavy body 1, so with Jolt's 10
-  velocity iterations per step the gear needs more steps to restore the relation the larger the
-  ratio.
-
-The upper bound is measured. `MAX_GEAR_RATIO` is the largest round ratio that, after a disturbance,
-brings the error back to within 2 % of its initial value within 10 steps for the mass distributions
-measured: worst 1.6 % at ratio 10, 6.5 % at 20, 60 % at 100, and at 1e4 91 % still after 60 steps.
-The first step after a disturbance leaves up to `(1 − 1/ratio)^10`, 35 % at ratio 10.
-`gear_keeps_its_velocity_relation_at_the_largest_ratio` tests it at the bound.
+Gears retain the `1..=MAX_GEAR_RATIO` range tested with Jolt 5.6. Jolt 5.7 applies the ratio
+when computing the impulse on body 2 (`GearConstraintPart::ApplyVelocityStep`), so the old
+convergence bounds no longer apply. `gear_keeps_its_velocity_relation_at_the_largest_ratio`
+checks the velocity error at the upper bound for three mass distributions.
 
 ## Lever-arm ratio
 
@@ -1479,9 +1465,10 @@ them in fixed-size storage: the job free list of the thread pool and of joltc's 
 (`cMaxPhysicsJobs`, 2048, `PhysicsSettings.h:25`), the barrier ring the stepping thread drains
 (`JobSystemWithBarrier::cMaxJobs`, 2048, `Core/JobSystemWithBarrier.h:71`), and the array of static
 job handles (`StaticArray<JobHandle, cMaxPhysicsJobs>`, `PhysicsSystem.cpp:585`). A caller job
-system's table holds every queued job until the update returns. Jolt queues each job exactly once,
-when its dependency count reaches zero, so the number of `JobSystem::queue_job` calls in one update
-is the number of jobs that update created.
+system's table holds every queued job until the update returns. In joltc `1be4b9d`, `CreateJobs` calls `CreateJob` for each job and then queues the
+batch again if it has no dependencies. The extra callbacks hold references, not extra job slots;
+`Job::Execute` only runs the function once. The native thread pool reserves one slot for its
+queue head and drains completed entries after the barrier (`JobSystemThreadPool::WaitForJobs`).
 
 Jolt fixes the job counts once per update (`PhysicsSystem.cpp:240-263`), with the effective
 concurrency `C = min(job system concurrency, 32)` (`PhysicsUpdateContext.h:34,152`). Per collision
@@ -1512,11 +1499,9 @@ or soft bodies, 30 updates of 4 collision steps each, on a counting inline job s
 32 and on a counting Rayon pool of 31 threads (concurrency 32). The scene's static count is
 `171·N - 1` (11 single jobs, DetermineActiveConstraints 1, ApplyGravity 30, FindCollisions 32,
 SetupVelocityConstraints 1 and 32 each of SolveVelocity, IntegrateVelocity and SolvePosition per
-collision step), 683 at `N = 4`. Every update of both job systems queued exactly 683 jobs, so the
-largest respawn count was 0 for both, in three runs. The scene starts the full 32 FindCollisions
-jobs, and Jolt spawns another one only when one of them has finished while body pairs are still
-waiting, which these runs never hit. `N = 4` is therefore accepted. The test asserts the count
-formula and the budget, under a timeout, because an exhausted pool spins instead of failing.
+collision step), 683 at `N = 4`. The first step's 30 ApplyGravity jobs and one
+DetermineActiveConstraints job have no dependencies, giving 714 callbacks before respawns.
+The test subtracts these callbacks before comparing the respawn count with the budget.
 
 ## Contact constraint capacity
 
