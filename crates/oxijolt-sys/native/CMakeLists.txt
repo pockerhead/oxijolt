@@ -48,6 +48,16 @@ else()
     set(JOLTC_TARGET joltc)
 endif()
 
+# Body creation checks Vec3::Length in both joltc and Jolt. Keep MSVC from
+# reassociating the norm differently at the velocity limit in assertion builds.
+if (USE_ASSERTS AND CMAKE_CXX_COMPILER_ID STREQUAL "MSVC" AND NOT CROSS_PLATFORM_DETERMINISTIC)
+    foreach(target Jolt ${JOLTC_TARGET})
+        get_target_property(options ${target} COMPILE_OPTIONS)
+        list(REMOVE_ITEM options /fp:fast)
+        set_property(TARGET ${target} PROPERTY COMPILE_OPTIONS ${options} /fp:precise)
+    endforeach()
+endif()
+
 # joltc_ext/joltc_ext.cpp reaches the JPH::PhysicsSystem behind a JPH_PhysicsSystem handle through
 # joltc's private wrapper struct. Its definition is copied here, token for token, from the joltc.cpp
 # being built, so both translation units define one type; the header is never installed.
