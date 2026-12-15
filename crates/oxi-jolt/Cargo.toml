@@ -1,0 +1,25 @@
+[package]
+name = "oxi-jolt"
+version = "2.0.1"
+description = "Safe Rust bindings to Jolt Physics 5.7 — re-export of oxijolt for rigid bodies, vehicles, characters and ragdolls"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/pockerhead/oxijolt"
+edition = "2021"
+rust-version = "1.88"
+keywords = ["jolt", "physics", "3d", "rigid-body", "collision"]
+categories = ["game-development", "simulation"]
+
+[features]
+default = ["prebuilt"]
+prebuilt = ["oxijolt/prebuilt"]
+double-precision = ["oxijolt/double-precision"]
+cross-platform-deterministic = ["oxijolt/cross-platform-deterministic"]
+debug-renderer = ["oxijolt/debug-renderer"]
+asserts = ["oxijolt/asserts"]
+bindgen = ["oxijolt/bindgen"]
+glam032 = ["oxijolt/glam032"]
+glam033 = ["oxijolt/glam033"]
+mint = ["oxijolt/mint"]
+
+[dependencies]
+oxijolt = { version = "2", path = "../oxijolt", default-features = false }

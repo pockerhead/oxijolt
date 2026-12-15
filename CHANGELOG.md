@@ -2,6 +2,12 @@
 
 All notable changes to this fork. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## Unreleased
+
+### Added
+
+- `oxi-jolt` re-exports `oxijolt` under the Rust name `oxi_jolt` and forwards its Cargo features.
+
 ## 2.0.1 — 2026-12-15
 
 ### Fixed

@@ -1,6 +1,6 @@
 [package]
 name = "oxijolt"
-description = "Safe Rust API for Jolt Physics"
+description = "Safe Rust bindings to Jolt Physics for deterministic 3D simulation, collision detection, character controllers, vehicles and ragdolls"
 version = "2.0.1+jolt-5.7.0"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/pockerhead/oxijolt"

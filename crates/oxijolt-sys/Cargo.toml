@@ -1,13 +1,13 @@
 [package]
 name = "oxijolt-sys"
-description = "Unsafe bindings to Jolt Physics through the joltc C wrapper"
+description = "Raw Rust FFI bindings to the Jolt Physics 3D engine via joltc, with prebuilt native and WebAssembly libraries"
 version = "2.0.1+jolt-5.7.0"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/pockerhead/oxijolt"
 edition = "2021"
 rust-version = "1.88"
 links = "joltc"
-keywords = ["physics", "jolt", "ffi", "gamedev"]
+keywords = ["physics", "jolt", "ffi", "wasm", "joltc"]
 categories = ["external-ffi-bindings", "game-development", "simulation"]
 
 exclude = [

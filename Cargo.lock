@@ -2840,6 +2840,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "oxi-jolt"
+version = "2.0.1"
+dependencies = [
+ "oxijolt",
+]
+
+[[package]]
 name = "oxijolt"
 version = "2.0.1+jolt-5.7.0"
 dependencies = [

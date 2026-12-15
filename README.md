@@ -72,6 +72,9 @@ With Bevy, `use oxijolt::prelude::*` next to `bevy::prelude::*`; see `oxijolt::p
 oxijolt = "2"
 ```
 
+The optional [`oxi-jolt`](crates/oxi-jolt) package re-exports the same API as `oxi_jolt`
+with the same Cargo features. Use one package or the other, not both.
+
 ## Roadmap
 
 Everything planned for 1.0 is done. What works today, with links to the guides, is in
