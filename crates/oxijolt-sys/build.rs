@@ -61,7 +61,7 @@ use wasi_sdk::{SdkIdentity, WasiSdk, WASM_TARGET};
 /// joltc commit of the `vendor/joltc` submodule. Must match the gitlink; CI checks this.
 const JOLTC_COMMIT: &str = "1be4b9dcb566d61c450ca557029f0b3be705952a";
 /// Jolt Physics commit of the `vendor/JoltPhysics` submodule. Must match the gitlink; CI checks this.
-const JOLT_COMMIT: &str = "444bd92a4a9130cfb52c52d1e9c1c3dcde9a88db";
+const JOLT_COMMIT: &str = "78f09c1ca2748e8c2b6eb1d94396e93d6a89f08d";
 /// Jolt Physics release of [`JOLT_COMMIT`].
 const JOLT_VERSION: &str = "5.7.0";
 /// Revision of the fork's joltc additions in `native/joltc_ext/`. Bump it whenever

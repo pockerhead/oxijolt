@@ -2,6 +2,17 @@
 
 All notable changes to this fork. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 2.0.1 — 2026-12-15
+
+### Fixed
+
+- Updated Jolt 5.7.0 to [78f09c1c](https://github.com/jrouwe/JoltPhysics/compare/444bd92a...78f09c1c).
+  Linear casts now break ties between simultaneous hits by body ID. Flat heightfields no longer
+  report collisions beyond their far edges or read past the end of the height data.
+- The update also fixes triangle batching for convex hulls and heightfields, directed rounding
+  of double-precision vectors and an Android build issue. The thread pool now reclaims finished
+  jobs when allocating a job.
+
 ## 2.0.0 — 2026-12-14
 
 ### Changed

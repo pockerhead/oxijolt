@@ -2841,7 +2841,7 @@ dependencies = [
 
 [[package]]
 name = "oxijolt"
-version = "2.0.0+jolt-5.7.0"
+version = "2.0.1+jolt-5.7.0"
 dependencies = [
  "glam 0.32.1",
  "glam 0.33.12",
@@ -2853,7 +2853,7 @@ dependencies = [
 
 [[package]]
 name = "oxijolt-sys"
-version = "2.0.0+jolt-5.7.0"
+version = "2.0.1+jolt-5.7.0"
 dependencies = [
  "anyhow",
  "bindgen",
